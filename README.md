@@ -32,8 +32,6 @@
 ## Aviso Ético e Escopo
 
 > **ATENÇÃO:** Todos os procedimentos descritos neste repositório têm finalidade exclusivamente **educacional e defensiva**, executados em um **laboratório virtual isolado** (*Host-Only Network*) com máquinas deliberadamente vulneráveis (**Metasploitable 2** e **DVWA**).
->
-> Executar testes de invasão ou tentativas de força bruta contra sistemas sem autorização explícita do proprietário é ilegal e antiético.
 
 ---
 
@@ -283,7 +281,7 @@ Para recomendações técnicas aprofundadas, consulte [`docs/mitigacoes.md`](./d
 
 ---
 
-## Aprendizados e Próximos Passos
+## Aprendizados
 
 **Principais aprendizados:**
 - Fluxo estruturado de auditoria em laboratório: validação de conectividade (`ping`) → reconhecimento de portas e versões (`nmap`) → confirmação do serviço → criação de wordlists → teste automatizado (`medusa`) → validação manual do acesso;
@@ -291,16 +289,10 @@ Para recomendações técnicas aprofundadas, consulte [`docs/mitigacoes.md`](./d
 - Como o uso de threads (`-t 6`) acelera testes de força bruta contra serviços sem proteção;
 - Por que a defesa eficaz depende de **defesa em profundidade**: senhas fortes + MFA + *rate limiting* + atualização de serviços + monitoramento + segmentação de rede.
 
-**Possíveis evoluções futuras:**
-- Documentar os testes e prints de **DVWA** e **SMB**;
-- Configurar **Fail2ban** no alvo e repetir o teste de força bruta para validar o bloqueio;
-- Capturar o tráfego FTP no **Wireshark** para demonstrar a exposição de credenciais em texto claro e comparar com **SFTP**.
-
 ---
 
 ## Referências
 
-- [Slide DIO — Criando um Ataque Brute Force de senhas com Medusa e Kali Linux](https://hermes.dio.me/files/assets/2dd3d3ad-b7e5-4325-8d1d-ddd8e7205fea.pdf)
 - [Kali Linux — Site Oficial](https://www.kali.org/)
 - [Medusa — Documentação Oficial](http://www.foofus.net/jmk/medusa/medusa.html)
 - [Medusa — Repositório Oficial (GitHub)](https://github.com/jmk-foofus/medusa)
