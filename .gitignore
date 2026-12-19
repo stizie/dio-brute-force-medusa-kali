@@ -1,0 +1,13 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs e capturas temporárias
+*.log
+*.pcap
+*.pcapng
+*.tmp
+
+# Arquivos pessoais / rascunho local antes da entrega
+GUIA_ENTREGA.md
