@@ -8,13 +8,14 @@
 | `02-nmap-recon.png` | Varredura `nmap -sV -p 21,22,80,445,139 192.168.56.101` identificando FTP, SSH, HTTP e SMB |
 | `03-ftp-medusa.jpg` | Criação de `users.txt` e `pass.txt` + execução do Medusa (`-M ftp -t 6`) encontrando `msfadmin:msfadmin` |
 | `04-ftp-login.png` | Validação manual de acesso via `ftp 192.168.56.101` (`230 Login successful.`) |
+| `05-dvwa-inspect.png` | Inspeção dos parâmetros da requisição de login no DVWA via DevTools (`Network` → `login.php`) |
+| `06-dvwa-login-failed.png` | Mensagem de erro `Login failed` exibida no formulário do DVWA |
+| `07-dvwa-medusa.jpg` | Execução do Medusa no módulo HTTP (`-M http -t 6`) contra o login do DVWA |
+| `08-dvwa-login.png` | Validação manual de acesso ao painel do DVWA (`You have logged in as 'admin'`) |
 
 ## Evidências opcionais (para completar o portfólio)
 
 | Nome sugerido | O que capturar |
 | :--- | :--- |
-| `05-dvwa-medusa.png` | Execução do Medusa no módulo `web-form` + login validado no DVWA |
-| `06-smb-enumeracao.png` | Saída do `enum4linux -U` ou `smbclient -L` |
-| `07-smb-spraying.png` | Execução do Medusa no módulo `smbnt` + validação de acesso |
-
-> **Dica de privacidade:** Antes de publicar, confira se os prints não exibem dados pessoais ou tokens de sessões reais fora do laboratório.
+| `09-smb-enumeracao.png` | Saída do `enum4linux -U` ou `smbclient -L` |
+| `10-smb-spraying.png` | Execução do Medusa no módulo `smbnt` + validação de acesso |
