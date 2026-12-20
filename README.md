@@ -240,9 +240,17 @@ O comando retornou **35 usuários** do sistema no formato `user:[nome] rid:[hex]
 
 #### Etapa B — Preparação das listas
 
-A partir desse resultado, separei:
-- **1 arquivo de usuários** (`users_smb.txt`) com as contas coletadas na enumeração;
-- **2 arquivos curtos de senhas** (`pass1.txt` e `pass2.txt`) para o *password spraying* — testar poucas senhas comuns contra vários usuários, em vez de bombardear uma única conta.
+A partir desse resultado, criei dois arquivos para o *password spraying*:
+- `smb_users.txt` — com os usuários coletados na enumeração do `enum4linux`;
+- `senhas_spray.txt` — com uma lista curta de senhas comuns para testar contra vários usuários, em vez de concentrar muitas tentativas em uma única conta.
+
+Resultado obtido no Medusa:
+
+```text
+2026-12-19 20:43:54 ACCOUNT FOUND: [smbnt] Host: 192.168.56.101 User: msfadmin Password: msfadmin [SUCCESS (ADMIN$ - Access Allowed)]
+```
+
+![Execução do password spraying SMB com Medusa](images/10-smb-spraying.png)
 
 #### Etapa C — Password spraying com Medusa (`smbnt`)
 
