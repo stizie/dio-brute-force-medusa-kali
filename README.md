@@ -191,33 +191,29 @@ ftp 192.168.56.101
 
 ---
 
-### 2. Automação em Formulário Web (DVWA)
+### 2. Força Bruta em Formulário Web (DVWA)
 
-> *Seção pronta para receber suas evidências/resultados específicos do DVWA (se realizados na aula).*
+**Objetivo:** Inspecionar a requisição de login da aplicação web **DVWA** (`http://192.168.56.101/dvwa/login.php`) para identificar os parâmetros enviados ao servidor e a mensagem de erro, preparar as wordlists (`.txt`) e automatizar tentativas de autenticação com o **Medusa**.
 
-**Objetivo:** Automatizar tentativas de login no módulo *Brute Force* do **DVWA** (nível de segurança `low`) usando o módulo `web-form` do Medusa.
+#### Etapa A — Inspeção da requisição e da mensagem de erro
 
-**Preparação:**
-1. Acessar `http://192.168.56.101/dvwa/` pelo navegador e autenticar no DVWA;
-2. Definir o nível de segurança em **Low** (*DVWA Security*);
-3. Copiar o cookie de sessão (`PHPSESSID`) nas ferramentas de desenvolvedor do navegador (F12 → *Application/Storage → Cookies*).
+Antes de montar o comando no Medusa, utilizamos as ferramentas de desenvolvedor do navegador (**F12 → aba Network**) ao submeter um login de teste na página do DVWA:
 
-**Comando de referência:**
+- **Endpoint alvo:** `login.php` (método HTTP `POST`, retorno `302` após o envio);
+- **Parâmetros esperados (*Form data*):** `username`, `password` e `Login=Login`;
+- **Mensagem de falha exibida na tela:** `Login failed` (utilizada como referência para diferenciar tentativas inválidas de acessos bem-sucedidos).
+
+![Inspeção dos parâmetros da requisição de login no DVWA](images/05-dvwa-inspect.png)
+
+![Mensagem de erro Login failed no formulário do DVWA](images/06-dvwa-login-failed.png)
+
+#### Etapa B — Criação das wordlists (`.txt`)
+
+Em seguida, preparamos os arquivos de texto contendo os possíveis usuários (`users.txt`) e senhas (`pass.txt`):
 
 ```bash
-medusa -h 192.168.56.101 \
-       -u admin \
-       -P wordlists/pass.txt \
-       -M web-form \
-       -m FORM:"/dvwa/vulnerabilities/brute/" \
-       -m FORM-DATA:"get?username=&password=&Login=Login" \
-       -m DENY-SIGNAL:"Username and/or password incorrect." \
-       -m CUSTOM-HEADER:"Cookie: PHPSESSID=<SEU_PHPSESSID>; security=low"
-```
-
-> **Dica técnica:** Confira todos os parâmetros aceitos pela sua versão local do módulo com `medusa -M web-form -q`.
-
----
+echo -e "user\nmsfadmin\nadmin\nroot" > users.txt
+echo -e "123456\npassword\nqwerty\nmsfadmin" > pass.txt
 
 ### 3. Enumeração de Usuários e Password Spraying em SMB
 
