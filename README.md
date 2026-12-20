@@ -60,30 +60,6 @@
 
 ---
 
-## Estrutura do Repositório
-
-```text
-.
-├── README.md                      # Documentação principal do projeto
-├── LICENSE                        # Licença MIT
-├── .gitignore                     # Arquivos ignorados pelo Git
-├── docs/
-│   ├── comandos_referencia.md     # Guia rápido de comandos utilizados no laboratório
-│   └── mitigacoes.md              # Guia detalhado de prevenção e hardening
-├── images/
-│   ├── README.md                  # Lista de capturas de tela
-│   ├── 01-ping-conectividade.png  # Teste de conectividade com ping (-c 3)
-│   ├── 02-nmap-recon.png          # Varredura Nmap nas portas 21, 22, 80, 445 e 139
-│   ├── 03-ftp-medusa.jpg          # Criação das wordlists e ataque FTP com Medusa
-│   └── 04-ftp-login.png           # Validação manual do login FTP (msfadmin)
-└── wordlists/
-    ├── README.md                  # Explicação sobre as wordlists de estudo
-    ├── users.txt                  # Lista de usuários utilizada no teste FTP
-    ├── pass.txt                   # Lista de senhas utilizada no teste FTP
-    └── spray_passwords.txt        # Lista curta para simulação de password spraying
-```
-
----
 
 ## Arquitetura e Configuração do Ambiente
 
