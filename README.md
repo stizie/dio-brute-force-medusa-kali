@@ -24,7 +24,7 @@ Projeto prático do desafio da [DIO (Digital Innovation One)](https://www.dio.me
 
 ## Aviso Ético
 
-Todos os testes aqui foram feitos apenas para estudo, dentro de uma rede virtual isolada (*Host-Only*) no VirtualBox, contra máquinas intencionalmente vulneráveis (**Metasploitable 2** e **DVWA**). Não execute nada disso fora de um ambiente próprio ou sem autorização explícita.
+Todos os testes aqui foram feitos apenas para estudo, dentro de uma rede virtual isolada (*Host-Only*) no VirtualBox, contra máquinas intencionalmente vulneráveis (**Metasploitable 2** e **DVWA**).
 
 ## Ambiente e Ferramentas
 
