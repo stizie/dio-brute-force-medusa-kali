@@ -54,30 +54,6 @@ flowchart LR
 | Medusa v2.3 | Testes automatizados de autenticação (FTP, HTTP e SMB) |
 | `enum4linux` / `smbclient` | Enumeração de usuários e validação de acesso SMB |
 
-## Estrutura do Repositório
-
-```text
-.
-├── docs/
-│   └── mitigacoes.md
-├── images/
-│   ├── README.md
-│   ├── 01-ping-conectividade.png
-│   ├── 02-nmap-recon.png
-│   ├── 03-ftp-medusa.jpg
-│   ├── 04-ftp-login.png
-│   ├── 05-dvwa-inspect.png
-│   ├── 06-dvwa-login-failed.png
-│   ├── 07-dvwa-medusa.jpg
-│   ├── 08-dvwa-login.png
-│   ├── 09-smb-enumeracao.png
-│   └── 10-smb-spraying.png
-├── wordlists/
-│   ├── users.txt
-│   └── pass.txt
-├── LICENSE
-└── README.md
-```
 
 ## Reconhecimento Inicial
 
