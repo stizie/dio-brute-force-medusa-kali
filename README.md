@@ -54,6 +54,30 @@ flowchart LR
 | Medusa v2.3 | Testes automatizados de autenticação (FTP, HTTP e SMB) |
 | `enum4linux` / `smbclient` | Enumeração de usuários e validação de acesso SMB |
 
+## Estrutura do Repositório
+
+```text
+.
+├── docs/
+│   └── mitigacoes.md
+├── images/
+│   ├── README.md
+│   ├── 01-ping-conectividade.png
+│   ├── 02-nmap-recon.png
+│   ├── 03-ftp-medusa.jpg
+│   ├── 04-ftp-login.png
+│   ├── 05-dvwa-inspect.png
+│   ├── 06-dvwa-login-failed.png
+│   ├── 07-dvwa-medusa.jpg
+│   ├── 08-dvwa-login.png
+│   ├── 09-smb-enumeracao.png
+│   └── 10-smb-spraying.png
+├── wordlists/
+│   ├── users.txt
+│   └── pass.txt
+├── LICENSE
+└── README.md
+```
 
 ## Reconhecimento Inicial
 
@@ -160,12 +184,7 @@ Abri o DVWA (`http://192.168.56.101/dvwa/login.php`) e enviei um login falso (`u
 
 #### Etapa B — Wordlists
 
-Reutilizei os mesmos arquivos `users.txt` e `pass.txt` criados na etapa de FTP:
-
-```bash
-echo -e "user\nmsfadmin\nadmin\nroot" > users.txt
-echo -e "123456\npassword\nqwerty\nmsfadmin" > pass.txt
-```
+Reutilizei os mesmos arquivos [`wordlists/users.txt`](./wordlists/users.txt) e [`wordlists/pass.txt`](./wordlists/pass.txt) criados na etapa de FTP.
 
 #### Etapa C — Execução com Medusa
 
@@ -197,7 +216,7 @@ WARNING: Invalid method: FAIL=Login failed.
 
 ![Execução do Medusa no módulo HTTP contra o login do DVWA](images/07-dvwa-medusa.jpg)
 
-> Isso virou uma lição prática boa: quando o filtro de erro não é aplicado direito, a ferramenta cospe falsos positivos sem parar. Em formulários HTML no Medusa, vale conferir os parâmetros aceitos pelo módulo `-M web-form` (`medusa -M web-form -q`) e **sempre** confirmar manualmente antes de considerar uma credencial válida.
+> Quando o filtro de erro não é aplicado direito, a ferramenta cospe falsos positivos sem parar. Em formulários HTML no Medusa, vale conferir os parâmetros aceitos pelo módulo `-M web-form` (`medusa -M web-form -q`) e **sempre** confirmar manualmente antes de considerar uma credencial válida.
 
 #### Etapa D — Validação manual
 
@@ -242,15 +261,13 @@ Resultado obtido no Medusa:
 
 ![Execução do password spraying SMB com Medusa](images/10-smb-spraying.png)
 
-#### Etapa D — Teste de privilégio com `smbclient`
+#### Etapa D — Conferência de privilégio (`smbclient`)
 
-Com a conta `msfadmin` retornada pelo Medusa (já indicando `ADMIN$ - Access Allowed` na saída da própria ferramenta), o passo seguinte é validar o acesso e listar os compartilhamentos disponíveis usando `smbclient`:
+A própria saída do Medusa já confirmou `ADMIN$ - Access Allowed` para `msfadmin:msfadmin`. Para listar manualmente os compartilhamentos e validar quais recursos ficam acessíveis com essa credencial, o comando usado é:
 
 ```bash
 smbclient -L //192.168.56.101 -U msfadmin
 ```
-
-A partir da lista retornada, dá para confirmar na prática quais recursos ficam acessíveis com essa credencial (prompt `smb: \>`) e quais retornam acesso negado (`NT_STATUS_ACCESS_DENIED`).
 
 ## Riscos e Mitigações
 
@@ -258,16 +275,16 @@ A partir da lista retornada, dá para confirmar na prática quais recursos ficam
 | :--- | :--- | :--- | :--- |
 | **FTP (`21`)** | Credencial fraca (`msfadmin`/`msfadmin`), sem limite de tentativas, `vsftpd 2.3.4` desatualizado e tráfego em texto claro | Alto — acesso a arquivos e risco de exploração da versão antiga | Trocar por **SFTP/FTPS**, atualizar ou desativar serviços legados, exigir senhas fortes, usar *Fail2ban* e restringir acesso via firewall/VPN |
 | **DVWA / Login (`80`)** | `login.php` via `POST` sobre **HTTP** (sem TLS), sem *rate limiting*, bloqueio temporário, CAPTCHA ou MFA; credencial padrão `admin`/`password` com dica na tela | Alto — tomada de conta administrativa e tráfego legível na rede | Ativar **HTTPS**, implementar *rate limiting*, bloqueio progressivo e MFA, remover credenciais padrão/dicas e manter proteção CSRF *(obs.: no módulo interno Brute Force do DVWA também há uso de `GET`, que expõe parâmetros na URL e em logs)* |
-| **SMB (`139`/`445`)** | Enumeração anônima de 35 contas e exposição a *password spraying* com senhas fracas | Crítico — movimentação lateral e acesso indevido a compartilhamentos | Desabilitar SMBv1 e sessões nulas (*null sessions*), ativar **SMB Signing**, restringir portas `139`/`445` à rede interna, aplicar menor privilégio e monitorar falhas de logon |
+| **SMB (`139`/`445`)** | Enumeração anônima de 35 contas e reutilização da mesma senha fraca do FTP (`msfadmin`/`msfadmin`) com acesso a `ADMIN$` | Crítico — movimentação lateral e acesso administrativo a compartilhamentos | Desabilitar SMBv1 e sessões nulas (*null sessions*), ativar **SMB Signing**, evitar reutilização de senhas, restringir portas `139`/`445` à rede interna, aplicar menor privilégio e monitorar falhas de logon |
 
 Detalhes adicionais em [`docs/mitigacoes.md`](./docs/mitigacoes.md).
 
 ## O Que Aprendi
 
 - **FTP (`21`):** com `vsftpd` aberto e senha igual ao nome de usuário (`msfadmin:msfadmin`), 6 threads no Medusa acharam o acesso na hora. O que mais pesa não é só a ferramenta, mas deixar um serviço legado exposto sem bloqueio de tentativas.
-- **DVWA (`80`):** inspecionar o `POST` no DevTools mostra o quão simples é mapear um formulário de login, mas o erro com `-M http` no Medusa v2.3 deixou claro o perigo de confiar em saída automatizada sem conferir — os `WARNING: Invalid method` viraram nove falsos positivos seguidos, e só validando no navegador separei o acesso real (`admin:password`).
-- **SMB (`139`/`445`):** encadear `enum4linux` + Medusa muda o jogo porque você já entra sabendo os 35 usuários existentes na máquina em vez de desperdiçar tentativa com nomes aleatórios. No lado defensivo, cortar a enumeração anônima já atrapalha bastante o *spraying*.
-- **Visão geral de defesa:** uma medida isolada raramente segura o ataque. Senha forte, MFA, *rate limiting*, serviços atualizados, HTTPS/SFTP e monitoramento precisam trabalhar juntos.
+- **DVWA (`80`):** inspecionar o `POST` no DevTools mostra o quão simples é mapear um formulário de login, mas o erro com `-M http` no Medusa v2.3 deixou claro o perigo de confiar em saída automatizada sem conferir — os `WARNING: Invalid method` geraram oito falsos positivos entre as nove linhas `[SUCCESS]` exibidas, e só validando no navegador separei a credencial real (`admin:password`).
+- **SMB (`139`/`445`):** encadear `enum4linux` + Medusa muda o jogo porque você já entra sabendo os 35 usuários existentes na máquina em vez de desperdiçar tentativa com nomes aleatórios. Além disso, a mesma credencial `msfadmin:msfadmin` funcionou tanto no FTP quanto no SMB (com `ADMIN$ - Access Allowed`), mostrando na prática como senha reutilizada amplia o estrago entre serviços.
+- **Visão geral de defesa:** uma medida isolada raramente segura o ataque. Senha forte e única por serviço, MFA, *rate limiting*, serviços atualizados, HTTPS/SFTP e monitoramento precisam trabalhar juntos.
 
 ## Referências
 
