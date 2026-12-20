@@ -12,10 +12,3 @@
 | `06-dvwa-login-failed.png` | Mensagem de erro `Login failed` exibida no formulário do DVWA |
 | `07-dvwa-medusa.jpg` | Execução do Medusa no módulo HTTP (`-M http -t 6`) contra o login do DVWA |
 | `08-dvwa-login.png` | Validação manual de acesso ao painel do DVWA (`You have logged in as 'admin'`) |
-
-## Evidências opcionais (para completar o portfólio)
-
-| Nome sugerido | O que capturar |
-| :--- | :--- |
-| `09-smb-enumeracao.png` | Saída do `enum4linux -U` ou `smbclient -L` |
-| `10-smb-spraying.png` | Execução do Medusa no módulo `smbnt` + validação de acesso |
