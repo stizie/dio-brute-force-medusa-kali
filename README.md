@@ -241,6 +241,72 @@ smbclient -L //192.168.56.101 -U <USUARIO_ENCONTRADO>
 
 ---
 
+### 3. Ataque em Cadeia: Enumeração SMB e Password Spraying
+
+**Objetivo:** Encadear uma fase de reconhecimento no serviço **SMB** (`192.168.56.101`, portas `139`/`445`) para identificar usuários válidos com o **enum4linux**, usar essas contas em um teste de *password spraying* com o **Medusa** e, ao encontrar credenciais válidas, verificar o nível de privilégio da conta com o **smbclient**.
+
+#### Etapa A — Enumeração de usuários com `enum4linux`
+
+O primeiro passo consiste em consultar o serviço SMB do alvo com o `enum4linux` e salvar a saída em um arquivo de texto (`.txt`) para extrair e validar a lista de usuários presentes no sistema:
+
+```bash
+enum4linux -U 192.168.56.101 | tee enum4linux_output.txt
+```
+
+**Detalhamento do comando:**
+- `-U` — foca na enumeração de contas de usuário via SMB/RPC;
+- `192.168.56.101` — endereço IP da máquina alvo no laboratório;
+- `| tee enum4linux_output.txt` — exibe o resultado na tela e salva simultaneamente o *output* em arquivo de texto para consulta e extração dos usuários.
+
+![Enumeração de usuários SMB com enum4linux](images/09-smb-enumeracao.png)
+
+#### Etapa B — Preparação das listas de usuários e senhas
+
+A partir dos usuários identificados no arquivo gerado na etapa anterior, montamos o conjunto de arquivos para o **Medusa**:
+
+- **1 arquivo de usuários** (`users_smb.txt`) — contendo apenas as contas válidas confirmadas na enumeração;
+- **2 arquivos de senhas** (`pass_smb_1.txt` e `pass_smb_2.txt`) — com listas curtas e direcionadas de senhas comuns, adotando a estratégia de *password spraying* (testar poucas senhas contra vários usuários para reduzir o risco de bloqueio de contas).
+
+> **Observação:** Como a flag `-P` do Medusa aceita um arquivo de senhas por execução, as duas listas podem ser executadas em rodadas separadas (mantendo o volume de tentativas baixo por execução) ou unificadas antes do comando.
+
+#### Etapa C — Execução do *Password Spraying* com Medusa
+
+Com o arquivo de usuários enumerados e as listas de senhas preparados, executamos o **Medusa** utilizando o módulo **SMB** (`-M smbnt`):
+
+```bash
+# Primeira lista de senhas
+medusa -h 192.168.56.101 -U users_smb.txt -P pass_smb_1.txt -M smbnt -t 6
+
+# Segunda lista de senhas (se executada em rodada separada)
+medusa -h 192.168.56.101 -U users_smb.txt -P pass_smb_2.txt -M smbnt -t 6
+```
+
+**Detalhamento das flags utilizadas:**
+- `-h 192.168.56.101` — endereço IP da máquina alvo;
+- `-U users_smb.txt` — arquivo `.txt` com os usuários obtidos via `enum4linux`;
+- `-P pass_smb_1.txt` / `pass_smb_2.txt` — arquivos `.txt` com as senhas pré-definidas;
+- `-M smbnt` — módulo alvo (autenticação SMB/NTLM);
+- `-t 6` — número de **threads simultâneas**.
+
+Quando uma combinação válida é encontrada, o Medusa sinaliza o sucesso na saída com a linha `ACCOUNT FOUND: [smbnt] Host: 192.168.56.101 User: ... Password: ... [SUCCESS]`.
+
+![Execução do password spraying SMB com Medusa e validação de acesso](images/10-smb-spraying.png)
+
+#### Etapa D — Validação de acesso e privilégios administrativos com `smbclient`
+
+Com a conta retornada pelo Medusa, utilizamos o `smbclient` para listar os compartilhamentos disponíveis e testar se as credenciais encontradas possuem privilégios administrativos (por exemplo, tentando acessar compartilhamentos restritos/administrativos como `ADMIN$` ou demais recursos listados):
+
+```bash
+# Listar os compartilhamentos disponíveis para a conta encontrada
+smbclient -L //192.168.56.101 -U usuario_encontrado
+
+# Testar acesso a compartilhamento administrativo
+smbclient //192.168.56.101/ADMIN$ -U usuario_encontrado
+```
+
+- Se o acesso for negado (`NT_STATUS_ACCESS_DENIED`), trata-se de uma conta sem privilégios administrativos sobre aquele compartilhamento;
+- Se o prompt `smb: \>` for aberto, o acesso ao recurso restrito é confirmado — evidenciando privilégios elevados ou permissão indevida no compartilhamento.
+
 ## Matriz de Riscos e Medidas de Mitigação
 
 | Cenário | Vulnerabilidade / Risco | Impacto | Principais Mitigações |
