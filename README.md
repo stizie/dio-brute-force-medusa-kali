@@ -43,7 +43,7 @@ flowchart LR
 
 | VM | Papel | Rede | Endereço IP |
 | :--- | :--- | :--- | :--- |
-| **Kali Linux** | Origem dos testes | Host-Only | `192.168.56.0/24` |
+| **Kali Linux** | Origem dos testes | Host-Only | `192.168.56.x` |
 | **Metasploitable 2** | Alvo (FTP, SSH, DVWA, SMB) | Host-Only | `192.168.56.101` |
 
 | Ferramenta | Uso no laboratório |
@@ -73,8 +73,11 @@ flowchart LR
 │   ├── 09-smb-enumeracao.png
 │   └── 10-smb-spraying.png
 ├── wordlists/
+│   ├── README.md
 │   ├── users.txt
-│   └── pass.txt
+│   ├── pass.txt
+│   ├── smb_users.txt
+│   └── senhas_spray.txt
 ├── LICENSE
 └── README.md
 ```
@@ -240,9 +243,9 @@ O comando retornou **35 usuários** do sistema no formato `user:[nome] rid:[hex]
 
 #### Etapa B — Preparação das listas
 
-A partir desse resultado, criei localmente na VM do Kali dois arquivos para o *password spraying*:
-- `smb_users.txt` — com os usuários coletados na enumeração do `enum4linux`;
-- `senhas_spray.txt` — com uma lista curta de senhas comuns para testar contra vários usuários, em vez de concentrar muitas tentativas em uma única conta.
+A partir desse resultado, preparei dois arquivos para o *password spraying* (versionados na pasta `wordlists/`):
+- [`wordlists/smb_users.txt`](./wordlists/smb_users.txt) — com os 35 usuários coletados na enumeração do `enum4linux`;
+- [`wordlists/senhas_spray.txt`](./wordlists/senhas_spray.txt) — com uma lista curta de senhas comuns para testar contra vários usuários, em vez de concentrar muitas tentativas em uma única conta.
 
 #### Etapa C — Password spraying com Medusa (`smbnt`)
 
@@ -262,7 +265,7 @@ Resultado obtido no Medusa:
 
 #### Etapa D — Conferência de privilégio (`smbclient`)
 
-A própria saída do Medusa já confirmou `ADMIN$ - Access Allowed` para `msfadmin:msfadmin`. Para listar manualmente os compartilhamentos e validar quais recursos ficam acessíveis com essa credencial, o comando usado é:
+A própria saída do Medusa já confirmou `ADMIN$ - Access Allowed` para `msfadmin:msfadmin`. Para listar manualmente os compartilhamentos e validar quais recursos ficam acessíveis com essa credencial, o comando indicado é:
 
 ```bash
 smbclient -L //192.168.56.101 -U msfadmin
