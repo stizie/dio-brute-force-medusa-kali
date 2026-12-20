@@ -12,3 +12,5 @@
 | `06-dvwa-login-failed.png` | Mensagem de erro `Login failed` exibida no formulário do DVWA |
 | `07-dvwa-medusa.jpg` | Execução do Medusa no módulo HTTP (`-M http -t 6`) contra o login do DVWA |
 | `08-dvwa-login.png` | Validação manual de acesso ao painel do DVWA (`You have logged in as 'admin'`) |
+| `09-smb-enumeracao.png` | Saída do `enum4linux` listando 35 usuários SMB no formato `user:[nome] rid:[hex]` (incluindo `root`, `msfadmin`, `user` e `service`) |
+| `10-smb-spraying.png` | Resultado do Medusa (`smbnt`) retornando `ACCOUNT FOUND` para `msfadmin:msfadmin` (`ADMIN$ - Access Allowed`) |
